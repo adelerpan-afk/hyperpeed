@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperspeed - Vanilla JS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        
+        #lights {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* Info text */
+        .info-text {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            z-index: 10;
+            pointer-events: none;
+            user-select: none;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 2px;
+        }
+        
+        /* Preset selector */
+        .preset-selector {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .preset-btn {
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            font-family: Arial, sans-serif;
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+        
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.9);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .preset-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Loading indicator */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 16px;
+            z-index: 5;
+            letter-spacing: 4px;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .preset-selector {
+                bottom: 20px;
+                padding: 8px 12px;
+                gap: 5px;
+                border-radius: 20px;
+                max-width: 95vw;
+            }
+            
+            .preset-btn {
+                padding: 4px 10px;
+                font-size: 10px;
+            }
+            
+            .info-text {
+                font-size: 11px;
+                top: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .preset-selector {
+                bottom: 15px;
+                padding: 6px 10px;
+                gap: 4px;
+            }
+            
+            .preset-btn {
+                padding: 3px 8px;
+                font-size: 9px;
+            }
+            
+            .info-text {
+                font-size: 10px;
+                top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading -->
+    <div class="loading" id="loading">Loading</div>
+    
+    <!-- 3D Container -->
+    <div id="lights"></div>
+    
+    <!-- UI Overlay -->
+    <div class="info-text">⟳ Click & hold to speed up</div>
+    
+    <!-- Preset Selector -->
+    <div class="preset-selector">
+        <button class="preset-btn active" data-preset="one">✦ 1</button>
+        <button class="preset-btn" data-preset="two">✦ 2</button>
+        <button class="preset-btn" data-preset="three">✦ 3</button>
+        <button class="preset-btn" data-preset="four">✦ 4</button>
+        <button class="preset-btn" data-preset="five">✦ 5</button>
+        <button class="preset-btn" data-preset="six">✦ 6</button>
+    </div>
+
+    <!-- Import Map - All Local -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./three.module.js",
+                "three/addons/": "./addons/"
+            }
+        }
+    </script>
+    
+    <!-- Main Application -->
+    <script type="module" src="./hyperspeed.js"></script>
+</body>
+</html>

@@ -65,55 +65,92 @@ class SMAAEffect extends ShaderPass {
         const w = Math.floor(width);
         const h = Math.floor(height);
 
-        this._edgeRenderTarget.setSize(w, h);
-        this._blendRenderTarget.setSize(w, h);
+        if (this._edgeRenderTarget) {
+            this._edgeRenderTarget.setSize(w, h);
+        }
+        if (this._blendRenderTarget) {
+            this._blendRenderTarget.setSize(w, h);
+        }
 
-        if (this.uniforms['ortho']) {
+        if (this.uniforms && this.uniforms['ortho']) {
             this.uniforms['ortho'].value.set(1 / Math.max(w, 1), 1 / Math.max(h, 1));
         }
-        super.setSize(w, h);
+        
+        // Panggil parent setSize
+        if (super.setSize) {
+            super.setSize(w, h);
+        }
     }
 
     render(renderer, writeBuffer, readBuffer) {
-        // Step 1: Edge detection
-        if (this.uniforms['tDiffuse']) {
-            this.uniforms['tDiffuse'].value = readBuffer.texture;
-            this.uniforms['tDiffuse'].value.needsUpdate = true;
+        // Pastikan fsQuad ada
+        if (!this._fsQuad) {
+            console.warn('SMAAEffect: _fsQuad is not initialized');
+            return;
         }
 
-        renderer.setRenderTarget(this._edgeRenderTarget);
-        this._fsQuad.material = this.material;
-        this._fsQuad.render(renderer);
+        // Step 1: Edge detection
+        if (this.uniforms && this.uniforms['tDiffuse']) {
+            this.uniforms['tDiffuse'].value = readBuffer.texture;
+            if (this.uniforms['tDiffuse'].value) {
+                this.uniforms['tDiffuse'].value.needsUpdate = true;
+            }
+        }
+
+        if (this._edgeRenderTarget) {
+            renderer.setRenderTarget(this._edgeRenderTarget);
+            this._fsQuad.material = this.material;
+            if (this._fsQuad.material) {
+                this._fsQuad.render(renderer);
+            }
+        }
 
         // Step 2: Blend weights
-        if (this.uniforms['edgesTexture']) {
-            this.uniforms['edgesTexture'].value = this._edgeRenderTarget.texture;
+        if (this.uniforms && this.uniforms['edgesTexture']) {
+            this.uniforms['edgesTexture'].value = this._edgeRenderTarget ? this._edgeRenderTarget.texture : null;
         }
-        renderer.setRenderTarget(this._blendRenderTarget);
-        this._fsQuad.render(renderer);
+        
+        if (this._blendRenderTarget) {
+            renderer.setRenderTarget(this._blendRenderTarget);
+            if (this._fsQuad.material) {
+                this._fsQuad.render(renderer);
+            }
+        }
 
         // Step 3: Apply SMAA
-        if (this.uniforms['tDiffuse']) {
+        if (this.uniforms && this.uniforms['tDiffuse']) {
             this.uniforms['tDiffuse'].value = readBuffer.texture;
         }
-        if (this.uniforms['blendTexture']) {
-            this.uniforms['blendTexture'].value = this._blendRenderTarget.texture;
+        if (this.uniforms && this.uniforms['blendTexture']) {
+            this.uniforms['blendTexture'].value = this._blendRenderTarget ? this._blendRenderTarget.texture : null;
         }
 
         if (this.renderToScreen) {
             renderer.setRenderTarget(null);
-            this._fsQuad.render(renderer);
+            if (this._fsQuad.material) {
+                this._fsQuad.render(renderer);
+            }
         } else {
             renderer.setRenderTarget(writeBuffer);
-            if (this.clear) renderer.clear();
-            this._fsQuad.render(renderer);
+            if (this.clear) {
+                renderer.clear();
+            }
+            if (this._fsQuad.material) {
+                this._fsQuad.render(renderer);
+            }
         }
     }
 
     dispose() {
-        super.dispose();
-        if (this._edgeRenderTarget) this._edgeRenderTarget.dispose();
-        if (this._blendRenderTarget) this._blendRenderTarget.dispose();
+        if (super.dispose) {
+            super.dispose();
+        }
+        if (this._edgeRenderTarget) {
+            this._edgeRenderTarget.dispose();
+        }
+        if (this._blendRenderTarget) {
+            this._blendRenderTarget.dispose();
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-import { ShaderPass } from '.postprocessing/ShaderPass.js';
+import { ShaderPass } from './postprocessing/ShaderPass.js';
 import { SMAAShader } from '../shaders/SMAAShader.js';
 import { SMAATextures } from '../textures/SMAATextures.js';
 import { WebGLRenderTarget, HalfFloatType, LinearFilter, Vector2 } from 'three';
